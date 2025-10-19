@@ -64,16 +64,22 @@ const App: React.FC = () => {
     setPrediction(null);
 
     try {
-      const dataToSend: LoanFormData = {
+      // Create a payload with the correct data types for the API.
+      const dataToSend = {
         ...formData,
+        // FIX: Convert Dependents to a number, handling the '3+' case.
+        Dependents: formData.Dependents === '3+' ? 3 : Number(formData.Dependents),
         ApplicantIncome: Number(formData.ApplicantIncome),
         CoapplicantIncome: Number(formData.CoapplicantIncome),
         LoanAmount: Number(formData.LoanAmount),
         Loan_Amount_Term: Number(formData.Loan_Amount_Term),
         Credit_History: Number(formData.Credit_History),
       };
-
-      const response = await predictLoanStatus(dataToSend);
+      
+      // The `predictLoanStatus` function expects `LoanFormData`, but our `dataToSend` has `Dependents`
+      // as a number, which may conflict with the strict type definition. We pass it as `any` 
+      // because the function only stringifies it, ensuring the runtime behavior is correct.
+      const response = await predictLoanStatus(dataToSend as any);
       if (response.prediction === 'Loan Approved') {
         setPrediction('Approved');
       } else {
